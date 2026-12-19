@@ -919,7 +919,7 @@ button.info{display:inline-flex;align-items:center;justify-content:center;vertic
 /* ---- 모바일 전용: 하단 탭바 · 컴팩트 상단 ---- */
 @media (max-width:820px){
   html,body{position:fixed;inset:0;width:100%;max-width:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
-  .app{position:absolute;inset:0;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden;height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .app{position:absolute;left:0;top:0;width:var(--appW,100%);max-width:100%;height:var(--appH,100dvh);box-sizing:border-box;overflow:hidden;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   .main,.side,.top,.content{min-width:0;max-width:100%}
   .ah-s{min-width:0;overflow-wrap:anywhere}
   .main{order:1}.side{order:2;display:block;padding:0;border-radius:20px;overflow:visible}
@@ -3050,6 +3050,23 @@ function spaceUnits(root) {
 }
 new MutationObserver(() => { if (unitBusy || unitQueued) return; unitQueued = true; requestAnimationFrame(() => { unitQueued = false; spaceUnits(document.body); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
 spaceUnits(document.body);
+
+/* 모바일 브라우저 하단 툴바·주소창에 가려지지 않도록 실제 보이는 크기를 CSS 변수로 */
+(function fitViewport() {
+  const set = () => {
+    const vv = window.visualViewport;
+    const w = Math.min(document.documentElement.clientWidth || 9999, vv ? vv.width : 9999, window.innerWidth || 9999);
+    const h = Math.min(window.innerHeight || 9999, vv ? vv.height : 9999);
+    const r = document.documentElement.style;
+    if (w < 9999) r.setProperty('--appW', Math.floor(w) + 'px');
+    if (h < 9999) r.setProperty('--appH', Math.floor(h) + 'px');
+  };
+  set();
+  window.addEventListener('resize', set);
+  window.addEventListener('orientationchange', () => setTimeout(set, 200));
+  if (window.visualViewport) { visualViewport.addEventListener('resize', set); visualViewport.addEventListener('scroll', set); }
+  window.addEventListener('scroll', () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); }, { passive: true });
+})();
 
 </script>
 </body>
